@@ -13,24 +13,30 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v2
+    - uses: actions/checkout@v2
 
-      - name: Use Python
-        uses: actions/setup-python@v2
-        with:
-          python-version: 3.x
+    - uses: clonedSemicolon/setup-strace@v13
+    - name: Use Python
+      uses: actions/setup-python@v2
+      with:
+        python-version: 3.x
 
-      - name: Use Node.js
-        uses: actions/setup-node@v2
-        with:
-          node-version: 16.x
-          cache: npm
+    - name: Use Node.js
+      uses: actions/setup-node@v2
+      with:
+        node-version: 16.x
+        cache: npm
 
-      - name: Install Pipenv
-        run: pip install --upgrade pip && pip install pipenv
+    - name: Install Pipenv
+      run: pip install --upgrade pip && pip install pipenv
 
-      - name: Install
-        run: npm install
+    - name: Install
+      run: npm install
 
-      - name: Run linter
-        run: npm run lint
+    - name: Run linter
+      run: npm run lint
+    - name: Upload strace artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: strace-logs-${{ github.job }}-${{ matrix.flavor || 'lint' }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index || 0 }}
+        path: /home/runner/strace_logs/
